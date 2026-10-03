@@ -1,0 +1,24 @@
+name: Release ZIP
+
+# Publishes tack-squarespace.zip as a GitHub Release asset when a v* tag is pushed.
+# Built by scripts/package.sh, never by hand.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release artifact
+        run: bash scripts/package.sh dist
+      - name: Attach ZIP to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
