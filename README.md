@@ -33,24 +33,16 @@ the product catalog said "Commerce Basic or Advanced", which was too broad.)
 > days). TackQuote does not implement that flow for Squarespace. Use the
 > per-site Developer API key.
 
-Backend implementation:
-`apps/api/src/modules/integrations/squarespace/squarespace.service.ts` and
-`apps/api/src/modules/integrations/platform/adapters/squarespace-platform.adapter.ts`.
+The connector runs in TackQuote's backend (there is no plugin to install).
 Squarespace versions each Commerce API independently
-(`https://api.squarespace.com/{api-version}/{resource-path}`), so the service
-holds a **per-API version map**, not one shared prefix: Products `1.0`
-(deliberately not the current `v2`, which does not embed variants), Orders
-`1.0`, Inventory `1.0`, Websites `1.0`. See
-`docs/integrations/SQUARESPACE.md` in the main repo for the full contract,
-the vendor citations, and the live probe results behind each claim.
+(`https://api.squarespace.com/{api-version}/{resource-path}`), so the
+connector holds a **per-API version map**, not one shared prefix: Products
+`1.0` (deliberately not the current `v2`, which does not embed variants),
+Orders `1.0`, Inventory `1.0`, Websites `1.0`. The full contract, vendor
+citations and live probe results behind each claim are kept in TackQuote's
+internal integration reference.
 
 ## 2. Add the "Request a Quote" button to your storefront
-
-> ⚠️ **Not live yet.** The hosted widget script
-> (`https://cdn.tackquote.com/widget/v1/squarespace.js`) is **not published** —
-> the URL currently answers HTTP 404, so pasting the snippet injects a script
-> that loads nothing and no button appears. The steps below are the shape of
-> the install; wait for the widget release before editing a live storefront.
 
 **Site-wide (all product pages):**
 
