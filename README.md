@@ -10,28 +10,31 @@ integration — there is no first-party "app" to build here.
 
 ## 1. Connect TackQuote to your Squarespace site
 
-Requires a Squarespace plan that can generate Commerce API keys: **Core, Plus,
-Advanced, or legacy Commerce Advanced**. Squarespace's help centre lists the
-Orders, Inventory and Transactions API keys as available on "the Core, Plus,
-Advanced, and Commerce Advanced plan" — **Commerce Basic cannot generate them**.
-(This file previously said "Commerce Advanced" only, which was too narrow, and
-the product catalog said "Commerce Basic or Advanced", which was too broad.)
+**No TackQuote account is needed first.** Open
+<https://tackquote.com/install/squarespace>, press **Connect with Squarespace**,
+and approve TackQuote on Squarespace (read access to products and inventory,
+access to orders). You come back signed in to a new TackQuote workspace with
+your site already connected — no password, no email. You can add a login email,
+or move the site into a TackQuote workspace you already have, later in
+**Settings → Security**.
 
-1. In Squarespace: **Settings → Advanced → Developer API Keys → Generate Key**.
-   Check the **Products**, **Orders** and **Inventory** permissions. The key is
-   shown once and cannot be retrieved afterwards.
-2. In TackQuote: **Settings → Integrations → Squarespace** → paste the key →
-   **Connect**.
-3. Use **Sync Now** to pull your catalog, or wait for the scheduled sync.
+Already use TackQuote? Sign in and connect from **Connections → Squarespace**
+instead. Two methods are offered there and you can switch between them without
+losing settings:
 
-> ⚠️ **A Squarespace OAuth app will not work here.** An OAuth app gives you a
-> client id, a client secret and an app id, and none of those is a bearer
-> credential — the Commerce APIs reject them with a 401 that reads exactly like
-> a mistyped API key. Squarespace only issues an access token through the
-> authorization-code flow, which requires the app to be published as a
-> Squarespace Extension, and those tokens live 30 minutes (refresh tokens, 7
-> days). TackQuote does not implement that flow for Squarespace. Use the
-> per-site Developer API key.
+- **Connect with Squarespace (OAuth)** — recommended. The connection renews
+  itself and new and updated orders arrive by live webhook.
+- **A per-site Developer API key** — syncs on the schedule only (Squarespace
+  sends webhooks to OAuth connections, never to API keys). Requires a
+  Squarespace plan that can generate Commerce API keys: **Core, Plus, Advanced,
+  or legacy Commerce Advanced** (Commerce Basic cannot). In Squarespace:
+  **Settings → Advanced → Developer API Keys → Generate Key**, with the
+  **Products**, **Orders** and **Inventory** permissions, then paste it in
+  TackQuote. Do not paste your own Squarespace OAuth app's client id or secret
+  into the API-key field: neither is a bearer credential, and the Commerce APIs
+  reject both.
+
+Use **Sync Now** to pull your catalog, or wait for the scheduled sync.
 
 The connector runs in TackQuote's backend (there is no plugin to install).
 Squarespace versions each Commerce API independently
