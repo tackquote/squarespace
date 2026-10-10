@@ -1,85 +1,152 @@
 # TackQuote for Squarespace
 
-Squarespace doesn't support installable third-party admin plugins or apps —
-there is no App Store/Marketplace model like Shopify or BigCommerce, and no
-theme file access like WooCommerce/Magento/PrestaShop. Extensibility is
-limited to two supported mechanisms: the official **Commerce APIs** (REST) and
-**Code Injection** (paste custom HTML/JS site-wide or per page). TackQuote uses
-both, matching what Squarespace's own docs recommend for this kind of
-integration — there is no first-party "app" to build here.
+> Add B2B quote requests to a Squarespace Commerce store, and sync its catalogue
+> and orders with TackQuote.
 
-## 1. Connect TackQuote to your Squarespace site
+TackQuote connects to Squarespace in two places. The **Commerce APIs** sync your
+products, stock and orders. A **Code Injection** snippet adds a Request a Quote
+button to your storefront. There is nothing to install from this repository:
+the connector runs in TackQuote, and this README is the setup guide (released
+as `tack-squarespace.zip`).
 
-Requires a Squarespace plan that can generate Commerce API keys: **Core, Plus,
-Advanced, or legacy Commerce Advanced**. Squarespace's help centre lists the
-Orders, Inventory and Transactions API keys as available on "the Core, Plus,
-Advanced, and Commerce Advanced plan" — **Commerce Basic cannot generate them**.
-(This file previously said "Commerce Advanced" only, which was too narrow, and
-the product catalog said "Commerce Basic or Advanced", which was too broad.)
+## Quick start
 
-1. In Squarespace: **Settings → Advanced → Developer API Keys → Generate Key**.
-   Check the **Products**, **Orders** and **Inventory** permissions. The key is
-   shown once and cannot be retrieved afterwards.
-2. In TackQuote: **Settings → Integrations → Squarespace** → paste the key →
-   **Connect**.
-3. Use **Sync Now** to pull your catalog, or wait for the scheduled sync.
+1. Open <https://tackquote.com/install/squarespace> and press **Connect with
+   Squarespace**.
+2. Approve TackQuote on Squarespace.
+3. You land signed in to a new TackQuote workspace with your site connected,
+   and TackQuote imports your catalogue.
 
-> ⚠️ **A Squarespace OAuth app will not work here.** An OAuth app gives you a
-> client id, a client secret and an app id, and none of those is a bearer
-> credential — the Commerce APIs reject them with a 401 that reads exactly like
-> a mistyped API key. Squarespace only issues an access token through the
-> authorization-code flow, which requires the app to be published as a
-> Squarespace Extension, and those tokens live 30 minutes (refresh tokens, 7
-> days). TackQuote does not implement that flow for Squarespace. Use the
-> per-site Developer API key.
+No TackQuote account, password or email is needed first.
 
-The connector runs in TackQuote's backend (there is no plugin to install).
-Squarespace versions each Commerce API independently
-(`https://api.squarespace.com/{api-version}/{resource-path}`), so the
-connector holds a **per-API version map**, not one shared prefix: Products
-`1.0` (deliberately not the current `v2`, which does not embed variants),
-Orders `1.0`, Inventory `1.0`, Websites `1.0`. The full contract, vendor
-citations and live probe results behind each claim are kept in TackQuote's
-internal integration reference.
+## 1. Connect your Squarespace site
 
-## 2. Add the "Request a Quote" button to your storefront
+### New to TackQuote: the install link
 
-**Site-wide (all product pages):**
+Open <https://tackquote.com/install/squarespace> and approve TackQuote on
+Squarespace. It asks for read access to products and inventory, and access to
+orders. You come back signed in to a new workspace with the site connected.
+Later, in **Settings → Security**, you can add a login email or move the site
+into a TackQuote workspace you already have.
 
-1. Squarespace dashboard → **Settings → Advanced → Code Injection**.
-2. Paste the embed snippet from TackQuote's **Settings → Integrations →
-   Squarespace** page into the **Footer** box.
-3. Save. The widget script detects product pages automatically and renders
-   the button near the Add to Cart control.
+While Squarespace's review of the TackQuote app is pending, the Squarespace
+consent screen may say the app "has not been approved for public use".
 
-**Single page only:**
+### Already use TackQuote: connect from the app
 
-1. Edit the page → add a **Code Block** where you want the button to appear.
-2. Paste the same snippet directly into that block instead of Code Injection.
+Sign in and open **Connections → Squarespace → Connect**. You can choose either
+method and switch later without losing settings:
 
-## Limitations vs. a native admin plugin
+| | Connect with Squarespace (OAuth), recommended | Developer API key (under Advanced) |
+|---|---|---|
+| What you do | Approve TackQuote on Squarespace | Generate a key in Squarespace and paste it in TackQuote |
+| New and updated orders | Arrive by webhook when Squarespace sends them | Arrive on the scheduled sync |
+| Products and stock | Scheduled sync every two hours, plus **Sync now** | Same |
+| Squarespace plan | Any plan with products to sync | Core, Plus, Advanced or legacy Commerce Advanced (Commerce Basic cannot generate the key) |
 
-- No "Apps" install flow — merchants connect via a per-site API key. OAuth
-  exists but is reserved for published Squarespace Extensions (see the warning
-  above).
-- No dashboard panel inside Squarespace itself — sync settings live in the
-  TackQuote dashboard (Settings → Integrations → Squarespace) instead.
-- No webhook subscriptions. Squarespace's Webhook Subscriptions API is
-  **OAuth-only** and cannot be used with an API key at all, so sync is
-  pull-based (manual "Sync Now" or the scheduled sync job) — the same
-  limitation as Wix/PrestaShop/nopCommerce/OpenCart.
-- No hosted checkout handoff. Squarespace's Create Order endpoint "creates an
-  order using information from a third-party sales channel" and returns no
-  payment page, so buyers pay in the TackQuote portal and the order is recorded
-  in Squarespace afterwards.
-- Catalog sync covers **physical products only**. Service, gift-card and
-  download product types are served by the v2 Products API, which this sync
-  does not use yet.
-- Create Order is rate-limited to **100 requests per hour per website** when an
-  API key is used for authentication.
-- Code Injection requires a paid plan; check your tier before relying on the
-  storefront button.
+Squarespace allows webhook subscriptions for OAuth connections only, so an API
+key connection never receives webhooks.
 
-This is the correct end-state for Squarespace, not a stopgap — Squarespace
-does not offer a richer extensibility model for third parties to build
-against today.
+To create an API key in Squarespace, go to **Settings → Advanced → Developer API
+Keys → Generate Key** and tick **Products**, **Orders** and **Inventory**. The
+key is shown once. Do not paste your own Squarespace OAuth app's client id or
+secret into the API key field: the Commerce APIs reject both.
+
+## 2. Add the Request a Quote button
+
+The button needs Code Injection, which Squarespace offers on the Core, Plus and
+Advanced plans and on some legacy plans.
+
+**On every page (recommended):**
+
+1. In TackQuote, open **Connections → Squarespace** and copy the script tag. It
+   looks like this, with your own key:
+
+   ```html
+   <script src="https://cdn.tackquote.com/widget/v1/squarespace.js" data-widget-key="wk_…" defer></script>
+   ```
+
+2. In Squarespace, open your site's **Code Injection** panel, paste the tag into
+   the **Footer** field, and save.
+3. Open a product page. The Request a Quote button appears with the product
+   details.
+
+Shoppers can add products to a quote list that follows them between pages,
+attach up to three files, and send the request. The widget is available in
+eight languages. Requests arrive in TackQuote as quote requests.
+
+The button reads the product, the chosen variant and its SKU from the page,
+and TackQuote prices the request from your synced catalogue. Give each
+Squarespace variant a SKU so every request matches the right product.
+
+**On one page only:** add a **Code Block** to that page and paste the same tag
+into it.
+
+**As an embedded form:** to use an iframe instead, copy the iframe snippet from
+TackQuote **Connections → Storefront widget** and paste it into a Code Block.
+List your Squarespace domain under **Embed security → Allowed origins** on the
+same page first, or the browser may refuse to show the frame.
+
+## 3. Wholesale applications and the buyer portal
+
+Squarespace has no wholesale sign-up or customer groups, so these pages are
+hosted by TackQuote. Link them from a Squarespace button or menu item.
+
+- **Wholesale application form:** create it in TackQuote **Settings → Wholesale
+  → Forms** and copy its public link
+  (`https://tackquote.com/wholesale/<your-workspace>/<form>`). You review
+  applicants in TackQuote, and approved applicants become TackQuote buyers.
+- **Buyer portal:** <https://portal.tackquote.com/login>. Buyers see their
+  quotes and negotiated prices, accept quotes and pay there.
+
+## What syncs
+
+| Data | Direction | How |
+|---|---|---|
+| Physical products, variants, prices, stock | Squarespace → TackQuote | Scheduled pull every two hours, plus **Sync now** (Squarespace has no product or stock webhook) |
+| Orders | Squarespace → TackQuote | Webhooks on OAuth connections, and the scheduled pull |
+| Accepted quotes | TackQuote → Squarespace | Recorded as a Squarespace order when an Order Sync Rule targets the connection |
+
+Digital, service and gift card products are not imported.
+
+## What Squarespace cannot do, and where it happens instead
+
+Squarespace does not let third parties change its cart or checkout: custom code
+cannot run on checkout pages, and its APIs have no per-customer pricing,
+customer groups or wholesale flag. So on the Squarespace storefront, TackQuote
+**cannot**:
+
+- show wholesale or tiered prices per buyer, or hide prices until sign-in;
+- hide products from some buyers;
+- enforce minimum or maximum order quantities;
+- offer net terms, collect a PO number, or apply a tax exemption at checkout;
+- limit shipping or payment methods per buyer;
+- send a buyer to Squarespace checkout at a quoted price (Squarespace offers
+  third parties no cart API and no hosted checkout).
+
+These steps happen in TackQuote instead. Buyers apply through the hosted
+wholesale form, see their prices and accept quotes in the buyer portal, and pay
+there. TackQuote then records the order in Squarespace through the Create Order
+API, which "creates an order using information from a third-party sales
+channel".
+
+## Good to know
+
+- Create Order is limited to 100 requests per hour per website when you connect
+  with an API key.
+- Squarespace refresh tokens expire after 7 days without use. The scheduled sync
+  keeps an OAuth connection active; if you set syncing to manual, you may need
+  to reconnect.
+- Uninstalling TackQuote in Squarespace disconnects the site. Your TackQuote
+  data is kept.
+
+## Support
+
+- Integration overview: <https://tackquote.com/integrations/squarespace>
+- Setup guide: <https://tackquote.com/docs/integrations/squarespace>
+- Email: <support@tackquote.com>
+- Security reports: see [SECURITY.md](SECURITY.md)
+
+## License
+
+See [LICENSE](LICENSE).
