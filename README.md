@@ -92,8 +92,8 @@ same page first, or the browser may refuse to show the frame.
 Squarespace has no wholesale sign-up or customer groups, so these pages are
 hosted by TackQuote. Link them from a Squarespace button or menu item.
 
-- **Wholesale application form:** create it in TackQuote **Settings → Wholesale
-  → Forms** and copy its public link
+- **Wholesale application form:** create it in TackQuote **Wholesale → Signup
+  forms** and copy its public link
   (`https://tackquote.com/wholesale/<your-workspace>/<form>`). You review
   applicants in TackQuote, and approved applicants become TackQuote buyers.
 - **Buyer portal:** <https://portal.tackquote.com/login>. Buyers see their
